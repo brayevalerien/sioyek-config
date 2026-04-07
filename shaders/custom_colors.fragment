@@ -1,0 +1,23 @@
+#version 330 core
+
+out vec4 color;
+in vec2 screen_pos;
+in vec2 uvs;
+uniform sampler2D pdf_texture;
+
+uniform vec3 background_color;
+uniform vec3 text_color;
+
+void main(){
+    vec3 pdf_color = texture(pdf_texture, uvs).rgb;
+
+    // invert
+    vec3 inverted = vec3(1.0) - pdf_color;
+
+    // remap dark pixels (was white + AA fringes) to background color
+    float lum = dot(inverted, vec3(0.299, 0.587, 0.114));
+    float blackness = 1.0 - smoothstep(0.0, 0.25, lum);
+    vec3 result = mix(inverted, background_color, blackness);
+
+    color = vec4(result, 1.0);
+}
